@@ -45,6 +45,34 @@ async function askClaude(body) {
   const v = await s.json(input, { modelTier: 'default', cache: false });
   return { content: [{ type: 'text', text: JSON.stringify(v) }], stop_reason: 'end_turn', model: 'Claude' };
 }
+// 새 그림: 보는 사람이 넣은 OpenAI 키로 브라우저에서 바로 그린다 (키는 이 브라우저에만 저장, 우리 서버 없음)
+const KK = 'adaify.openai';
+let keyMem = '';
+const getKey = () => { try { return localStorage.getItem(KK) || keyMem; } catch (e) { return keyMem; } };
+const setKey = v => { keyMem = v; try { v ? localStorage.setItem(KK, v) : localStorage.removeItem(KK); } catch (e) {} };
+const jobs = {};
+function keyRow(panel) {
+  if (CL) { const n = document.createElement('div'); n.className = 'keyrow note'; n.style.margin = '8px 0'; n.textContent = '새 그림 만들기는 이 링크에서는 안 돼요. joey991229.github.io/adaify 에서 내 OpenAI 키로 쓸 수 있어요. 대신 그림 파일을 올려 주세요.'; panel.prepend(n); return; }
+  const r = document.createElement('div'); r.className = 'keyrow'; r.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px';
+  const i = document.createElement('input'); i.type = 'password'; i.autocomplete = 'off'; i.placeholder = 'OpenAI API 키 (sk-…)'; i.style.cssText = 'flex:1 1 220px;min-width:0;padding:9px 11px;border-radius:8px;border:1px solid #3a3a40;background:#141416;color:#fff;font:inherit;font-size:14px';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn line'; 
+  const t = document.createElement('span'); t.className = 'note'; t.style.flexBasis = '100%';
+  const paint = () => { const k = getKey(); i.value = ''; i.style.display = k ? 'none' : ''; b.textContent = k ? '키 지우기' : '키 저장'; t.innerHTML = k ? `키가 저장돼 있어요 (…${k.slice(-4).replace(/[<>&]/g, '')}). 그림 한 장에 OpenAI 요금이 키 주인에게 나가요.` : '새 그림은 <b>내 OpenAI 키</b>로 그려요. 키는 이 브라우저에만 저장되고 OpenAI로만 보내져요. <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">키 만들기</a>'; };
+  b.onclick = () => { if (getKey()) setKey(''); else if (i.value.trim()) setKey(i.value.trim()); paint(); };
+  i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); b.click(); } };
+  r.append(i, b, t); panel.prepend(r); paint();
+}
+setInterval(() => { const p = document.getElementById('imgPanel'); if (p && !p.classList.contains('hidden') && !p.querySelector('.keyrow')) keyRow(p); }, 400);
+async function draw(project, name, body) {
+  const key = getKey(); if (!key) throw new Error('새 그림을 그리려면 위 칸에 OpenAI 키를 넣어 주세요');
+  const { prompt, style } = JSON.parse(body || '{}');
+  const r = await _fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+    body: JSON.stringify({ model: 'gpt-image-1', size: '1024x1536', quality: 'medium', n: 1, prompt: `${prompt}\n\n화풍: ${style || ''}. 그림 안에 글자·로고·워터마크는 넣지 말 것.` }) }).catch(() => { throw new Error('OpenAI가 받지 않았어요. 키가 맞는지, 결제·한도가 남았는지 확인해 주세요'); });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(r.status === 401 ? '키가 맞지 않아요' : r.status === 429 ? '사용 한도나 잔액을 확인해 주세요' : (j.error && j.error.message) || ('OpenAI ' + r.status));
+  const s = atob(j.data[0].b64_json), a = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) a[k] = s.charCodeAt(k);
+  const file = `에셋/후보/${name}.png`; MEM.set(`projects/${project}/${file}`, new Blob([a], { type: 'image/png' })); newCands.push({ name: name + '.png', file }); return file;
+}
 const _fetch = window.fetch.bind(window);
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
 const blobOf = (b, n) => b instanceof Blob ? b : new Blob([b], { type: /\.png$/.test(n) ? 'image/png' : /\.jpe?g$/.test(n) ? 'image/jpeg' : /\.json$/.test(n) ? 'application/json' : 'text/plain' });
@@ -65,7 +93,10 @@ window.fetch = async (u, o = {}) => {
     if (p === 'gen/upload') { const file = `에셋/후보/${qs.get('name')}`; MEM.set(`projects/${qs.get('project')}/${file}`, blobOf(o.body, file)); newCands.push({ name: qs.get('name'), file }); return J({ ok: true, file }); }
     if (p === 'gen/status') return J({ anthropic: !!(await SAMPLE) });
     if (p === 'claude') return J(await askClaude(JSON.parse(o.body)));
-    return J({ ok: false, error: '이 빌더에서는 새 그림을 그리지 않아요. 그림 파일을 올려 주세요' }, 400);
+    if (p === 'figma/request') { if (CL) throw new Error('이 링크에서는 새 그림을 못 그려요. 그림 파일을 올려 주세요'); if (!getKey()) throw new Error('새 그림을 그리려면 그림 칸의 OpenAI 키를 넣어 주세요');
+      const id = 'j' + Date.now(); jobs[id] = { status: 'pending' }; draw(qs.get('project'), qs.get('name'), o.body).then(file => jobs[id] = { status: 'done', file }, e => jobs[id] = { status: 'error', error: e.message }); return J({ ok: true, id }); }
+    if (p === 'figma/status') return J(jobs[qs.get('id')] || { status: 'error', error: '없는 요청' });
+    return J({ ok: false, error: '이 기능은 여기서 안 돼요' }, 400);
   } catch (e) { return J({ ok: false, error: e.message || String(e.code || e) }, 500); }
 };
 })();

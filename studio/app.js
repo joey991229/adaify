@@ -164,7 +164,7 @@ async function generateImage() {
       await new Promise(r => setTimeout(r, 2000)); j = await getJSON(`api/figma/status?id=${id}`);
       const n = wait.querySelector('#fgNote'); if (n) n.textContent = `이미지 생성 중… (${s + 2}초)`;
     }
-    if (j.status !== 'done') fail(j.error || '10분 동안 응답이 없어요. Claude 앱이 열려 있는지 확인해 주세요');
+    if (j.status !== 'done') fail(j.error || '10분 동안 응답이 없어요');
     else { wait.remove(); S.log.push({ who: 'bot', text: `Figma(${j.model})로 이미지 생성` }); await applyImageFile(j.file, 'Figma AI로 그림'); }
   } catch (e) { fail(e.message); }
   $('#newImgBtn').disabled = false;

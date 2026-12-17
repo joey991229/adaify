@@ -347,7 +347,7 @@ function imagePrompt() {
 }
 function openImagePanel() { // 새 그림: Figma로 그리기 (Claude 앱이 열려 있을 때) · 안 되면 파일 올리기
   const p = $('#imgPanel'); p.classList.remove('hidden');
-  p.innerHTML = `<div class="row"><button class="cta" id="fgGo">✦ 이미지 생성하기</button><span class="note" id="aiNote">고른 내용·방식·스타일에 맞춰 그려 줘요. Claude 앱이 열려 있어야 해요.</span></div>
+  p.innerHTML = `<div class="row"><button class="cta" id="fgGo">✦ 이미지 생성하기</button><span class="note" id="aiNote">고른 내용·방식·스타일에 맞춰 그려 줘요. 아래 칸에 넣은 내 OpenAI 키로 그려요.</span></div>
     <label class="drop" id="dz">또는 갖고 있는 그림을 끌어다 놓거나 눌러서 고르세요<input type="file" accept="image/png,image/jpeg,image/webp"></label>`;
   p.querySelector('#fgGo').onclick = () => figmaDraw(p);
   const dz = p.querySelector('#dz'); dz.querySelector('input').onchange = e => e.target.files[0] && takeImage(e.target.files[0]);
@@ -372,7 +372,7 @@ async function figmaDraw(row) { // Figma 다리: 요청을 남기고 Claude 앱�
       if (st === '2d-pixel') { n.textContent = '도트로 다듬는 중…'; file = (await getJSON(`api/gen/upload?project=${encodeURIComponent(S.pname)}&name=${encodeURIComponent(`${base}_style-${st}.png`)}`, { method: 'POST', body: await pixelate(await projImg(file)) })).file; }
       await projImg(file); useNew(file); return renderStep();
     }
-    fail('10분 동안 응답이 없어요. Claude 앱이 열려 있는지 확인해 주세요');
+    fail('10분 동안 응답이 없어요');
   } catch (e) { fail(e.message); }
 }
 function paintImgCtl() { // 미리보기 옆에서 언제든 그림 바꾸기 · 맞춤 · 보이는 곳
