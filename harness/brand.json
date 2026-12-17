@@ -1,0 +1,39 @@
+{
+  "_설명": "회사 공통 브랜드 규칙. 모든 광고 생성·검수가 이 파일을 읽는다. 사람이 바꾸는 곳은 여기 한 곳뿐.",
+  "brand": "GameAIfy",
+  "colors": {
+    "black": "#1a1a1a",
+    "yellow": "#fad41c",
+    "white": "#ffffff",
+    "grey": "#d2d2d6",
+    "dim": "#8c8c92"
+  },
+  "fonts": {
+    "headline": { "family": "Pretendard Black", "weight": 900 },
+    "label":    { "family": "Pretendard SemiBold", "weight": 600 },
+    "body":     { "family": "Pretendard Medium", "weight": 500 }
+  },
+  "logo": { "file": "gameaify_logo.png", "textColor": "white", "keepBolt": true, "minWidthRatio": 0.16 },
+  "aiMark": "예시 · GPT 생성 상상도",
+  "endCard": { "sub": "게임 개발자가 만든 AI 아트 툴" },
+  "bannedWords": ["단가", "싸게", "저렴", "대량", "원클릭", "사람 대체", "사람을 대체", "디자이너 대체", "최고", "1위", "No.1", "미드저니", "Midjourney", "스테이블", "Stable Diffusion", "레오나르도", "Leonardo", "달리", "DALL"],
+  "copyRules": {
+    "lines": 2,
+    "maxCharsPerLine": 11,
+    "noDigits": true,
+    "noLatin": true,
+    "line1EndsWith": ",",
+    "line2EndsWith": "."
+  },
+  "contrastMin": 4.5,
+  "channels": {
+    "shorts": { "name": "릴스·쇼츠 9:16", "w": 1080, "h": 1920, "sec": 7, "layout": "stack",
+                "safe": { "top": 0.11, "bottom": 0.20, "left": 0.07, "right": 0.15 } },
+    "feed":   { "name": "피드 4:5", "w": 1080, "h": 1350, "sec": 7, "layout": "stack",
+                "safe": { "top": 0.07, "bottom": 0.07, "left": 0.07, "right": 0.07 } },
+    "square": { "name": "정사각 1:1", "w": 1080, "h": 1080, "sec": 7, "layout": "stack",
+                "safe": { "top": 0.07, "bottom": 0.07, "left": 0.07, "right": 0.07 } },
+    "wide":   { "name": "유튜브·웹 16:9", "w": 1920, "h": 1080, "sec": 7, "layout": "split",
+                "safe": { "top": 0.08, "bottom": 0.08, "left": 0.05, "right": 0.05 } }
+  }
+}

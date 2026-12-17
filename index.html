@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>애드파이 AdAIfy · 광고 빌더</title>
+<meta name="claude:search" content="게임 광고를 만드는 애드파이(AdAIfy) 웹 빌더. 광고 종류, 알릴 내용, 그림, 글을 차례로 고르거나 말로 요청하면 채널별 크기의 광고가 만들어지고 브랜드 규칙 검사가 붙는다. 어두운 화면에 노랑 강조색을 쓴 광고 제작 도구다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="wizard/style.css">
+</head>
+<body>
+<header class="gnb">
+  <a class="logo" href="#" id="home" title="처음으로"><img id="gnbLogo" alt="GameAIfy"><span class="tag adname"><b>Ad<em>AI</em>fy</b> 애드파이</span></a>
+  <nav class="menu"><a class="on" href="#">단계별 만들기</a><a href="studio.html">대화로 만들기</a><a href="#" id="navArchive" aria-haspopup="dialog">보관함 <span id="navCount" class="ncnt"></span></a></nav>
+  <div class="right"><label class="btn line"><span>📁</span><select id="project"></select></label></div>
+</header>
+
+<!-- 1 상태 보이기: 단계 표시줄은 위에 붙어 늘 보인다 (큰 소개 문구는 빼고 1단계 안내로) -->
+<div class="stepbar"><ol id="stepper" class="stepper" aria-label="만드는 순서"></ol></div>
+
+<main class="wrap">
+  <section class="stage-l">
+    <h2 id="stepTitle"></h2>
+    <p id="stepLead" class="lead"></p>
+    <div id="stepBody"></div>
+    <div class="nav">
+      <button id="backBtn" class="btn line" title="이전 단계 (← 키)">← 이전</button>
+      <span id="navHint" class="note" aria-live="polite"></span>
+      <button id="nextBtn" class="cta" title="다음 단계 (→ 키)">다음 →</button>
+    </div>
+  </section>
+  <aside class="stage-r">
+    <div class="pvstick"><!-- 미리보기는 오른쪽 칸 맨 위에 늘 붙어 있게 (아래 검사·조정만 스크롤) -->
+    <div class="pvhead"><b>미리보기</b><nav id="chTabs" class="menu small"></nav></div>
+    <div class="pvbox" id="pvbox"><canvas id="cv" title="끌어서 옮기기 · 휠로 그림 확대 · 두 번 눌러 원래대로"></canvas><div id="partBoxes" class="partboxes"></div><div id="selBox" class="selbox hidden"></div><div id="textAd" class="textad hidden"></div></div>
+    </div>
+    <div class="tools" id="tools">
+      <button id="undoBtn" class="tbtn" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기">↶</button><button id="redoBtn" class="tbtn" title="다시 하기 (Ctrl+Shift+Z)" aria-label="다시 하기">↷</button>
+      <span class="note" id="toolHint">미리보기를 끌어 옮기고, 휠로 확대해요</span>
+      <button id="adjReset" class="tbtn txt" title="세부 조정을 모두 처음대로">초기화</button>
+    </div>
+    <div id="imgCtl" class="imgctl hidden"></div>
+    <button id="adjGo" class="adjgo hidden"><span class="ico">✎</span><span><b>세부 조정</b><small>글 크기·위치, 로고, 그림 밝기를 직접 다듬어요</small></span><span class="go">7단계 →</span></button>
+    <button id="checkBtn" class="score">검사 —</button>
+    <ul id="checks" class="checks hidden"></ul>
+  </aside>
+</main>
+
+<!-- 보관함: 화면 아래에 늘 펼쳐 두지 않고, 메뉴의 ‘보관함’을 누르면 옆에서 열리는 서랍 (Esc·바깥 누르기로 닫기) -->
+<div id="archShade" class="shade hidden"></div>
+<section id="archive" class="drawer folded" role="dialog" aria-modal="true" aria-labelledby="archTitle">
+  <div class="dhead"><h2 id="archTitle">보관함 <span id="archCount" class="cnt"></span></h2><button id="archToggle" class="xbtn" aria-label="보관함 닫기" title="닫기 (Esc)">✕</button></div>
+  <p class="note">저장한 광고예요. 누르면 크기별 파일을 다시 받을 수 있어요.</p>
+  <div id="history" class="history"></div>
+</section>
+
+<footer class="foot"><img id="footLogo" alt="GameAIfy"><span>AdAIfy 애드파이 — GameAIfy 광고 작업실 · 계원예대 실무프로젝트 개미천국 · 모든 이미지는 예시(GPT 생성 상상도) · 새 그림 생성은 꺼져 있고, 보관함은 창을 닫으면 비워져요</span></footer>
+<script src="shim.js"></script>
+<script src="shared/adcore.js"></script>
+<script src="shared/imgctl.js"></script>
+<script src="wizard/app.js"></script>
+</body>
+</html>
